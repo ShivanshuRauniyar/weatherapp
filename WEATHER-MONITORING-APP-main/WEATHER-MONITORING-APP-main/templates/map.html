@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no">
+    <title>Weather Map</title>
+    <script src="https://cdn.maptiler.com/maptiler-sdk-js/v3.0.1/maptiler-sdk.umd.min.js"></script>
+    <link href="https://cdn.maptiler.com/maptiler-sdk-js/v3.0.1/maptiler-sdk.css" rel="stylesheet">
+    <script src="https://cdn.maptiler.com/maptiler-weather/v3.0.1/maptiler-weather.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .map-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+        }
+        
+        #map {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 100%;
+        }
+        
+        .map-controls {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .map-control-btn {
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            color: #333;
+        }
+        
+        .map-control-btn:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .map-control-btn.active {
+            background: #3498db;
+            color: white;
+        }
+        
+        .map-search {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            width: 400px;
+            max-width: 90%;
+        }
+        
+        .map-search input {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            color: #333;
+        }
+        
+        .map-search input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 1);
+        }
+        
+        .weather-info-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            width: 300px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            display: none;
+        }
+        
+        .weather-info-panel.active {
+            display: block;
+            animation: slideInRight 0.3s ease;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .weather-info-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .close-info {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .weather-info-content {
+            color: #333;
+        }
+        
+        .weather-info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .weather-info-label {
+            font-weight: 500;
+            color: #666;
+        }
+        
+        .weather-info-value {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            color: white;
+            font-size: 18px;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .back-to-home {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+        }
+        
+        .back-btn {
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            color: #333;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .map-legend {
+            position: absolute;
+            bottom: 100px;
+            left: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 15px;
+            max-width: 250px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            margin-right: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .map-search {
+                width: 90%;
+            }
+            
+            .weather-info-panel {
+                width: 90%;
+                right: 5%;
+            }
+            
+            .map-controls {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            
+            .map-control-btn {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="map-container">
+        <div id="map"></div>
+        
+        <div class="map-controls">
+            <button class="map-control-btn active" onclick="toggleLayer('temperature')">
+                <i class="fas fa-thermometer-half"></i> Temperature
+            </button>
+            <button class="map-control-btn" onclick="toggleLayer('precipitation')">
+                <i class="fas fa-cloud-rain"></i> Precipitation
+            </button>
+            <button class="map-control-btn" onclick="toggleLayer('wind')">
+                <i class="fas fa-wind"></i> Wind
+            </button>
+            <button class="map-control-btn" onclick="toggleLayer('clouds')">
+                <i class="fas fa-cloud"></i> Cloud Cover
+            </button>
+            <button class="map-control-btn" onclick="getUserLocation()">
+                <i class="fas fa-location-arrow"></i> My Location
+            </button>
+        </div>
+        
+        <div class="map-search">
+            <input type="text" id="mapSearch" placeholder="Search for a city or location...">
+        </div>
+        
+        <div class="weather-info-panel" id="weatherInfoPanel">
+            <div class="weather-info-header">
+                <h3 style="margin: 0; color: #2c3e50;">Weather Info</h3>
+                <button class="close-info" onclick="closeWeatherInfo()">&times;</button>
+            </div>
+            <div class="weather-info-content" id="weatherInfoContent">
+                <p>Click on any location to see weather information.</p>
+            </div>
+        </div>
+        
+        <div class="map-legend" id="temperatureLegend" style="display: block;">
+            <h4 style="margin: 0 0 10px 0; color: #2c3e50;">Temperature (°C)</h4>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #0000ff;"></div>
+                <span>Below -20°C</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #00aaff;"></div>
+                <span>-20°C to 0°C</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #00ff00;"></div>
+                <span>0°C to 10°C</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ffff00;"></div>
+                <span>10°C to 20°C</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ff8800;"></div>
+                <span>20°C to 30°C</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ff0000;"></div>
+                <span>Above 30°C</span>
+            </div>
+        </div>
+        
+        <div class="loading-overlay" id="loadingOverlay">
+            <i class="fas fa-spinner fa-spin fa-2x"></i>
+            <div>Loading weather map...</div>
+        </div>
+        
+        <div class="back-to-home">
+            <button class="back-btn" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // MapTiler configuration
+        maptilersdk.config.apiKey = 'CH0eBUlfQGYuFHVX0R0l';
+        
+        let map;
+        let weatherLayers = {};
+        let activeLayer = 'temperature';
+        let markers = [];
+        
+        // Initialize map
+        function initMap() {
+            map = new maptilersdk.Map({
+                container: 'map',
+                style: maptilersdk.MapStyle.STREETS,
+                center: [0, 20],
+                zoom: 2,
+                hash: true
+            });
+            
+            map.on('load', function() {
+                // Add weather layers
+                addWeatherLayers();
+                
+                // Setup map click event
+                map.on('click', async function(e) {
+                    const coords = e.lngLat;
+                    await showWeatherAtLocation(coords.lng, coords.lat);
+                });
+                
+                // Hide loading overlay
+                document.getElementById('loadingOverlay').style.display = 'none';
+                
+                // Setup search
+                setupSearch();
+                
+                // Load initial location
+                loadInitialLocation();
+            });
+            
+            map.on('error', function(e) {
+                console.error('Map error:', e.error);
+                document.getElementById('loadingOverlay').innerHTML = `
+                    <div style="color: #e74c3c; text-align: center;">
+                        <i class="fas fa-exclamation-triangle fa-2x"></i>
+                        <div>Failed to load map. Please refresh the page.</div>
+                    </div>
+                `;
+            });
+        }
+        
+        function addWeatherLayers() {
+            // Temperature layer
+            weatherLayers.temperature = new maptilerweather.TemperatureLayer({
+                opacity: 0.7
+            });
+            
+            // Precipitation layer
+            weatherLayers.precipitation = new maptilerweather.PrecipitationLayer({
+                opacity: 0.6
+            });
+            
+            // Wind layer
+            weatherLayers.wind = new maptilerweather.WindLayer({
+                opacity: 0.5
+            });
+            
+            // Clouds layer (using radar as proxy)
+            weatherLayers.clouds = new maptilerweather.RadarLayer({
+                opacity: 0.4
+            });
+            
+            // Add temperature layer by default
+            map.addLayer(weatherLayers.temperature);
+        }
+        
+        function toggleLayer(layerName) {
+            // Update button states
+            document.querySelectorAll('.map-control-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Hide all layers
+            Object.keys(weatherLayers).forEach(layer => {
+                if (map.getLayer(weatherLayers[layer].id)) {
+                    map.removeLayer(weatherLayers[layer].id);
+                }
+            });
+            
+            // Show selected layer
+            if (!map.getLayer(weatherLayers[layerName].id)) {
+                map.addLayer(weatherLayers[layerName]);
+            }
+            
+            activeLayer = layerName;
+            
+            // Update legend
+            updateLegend(layerName);
+        }
+        
+        function updateLegend(layerName) {
+            // Hide all legends
+            const legends = document.querySelectorAll('.map-legend');
+            legends.forEach(legend => {
+                legend.style.display = 'none';
+            });
+            
+            // Show appropriate legend
+            const legendId = layerName + 'Legend';
+            const legend = document.getElementById(legendId);
+            if (legend) {
+                legend.style.display = 'block';
+            }
+        }
+        
+        async function showWeatherAtLocation(lng, lat) {
+            try {
+                // Show loading state
+                const infoContent = document.getElementById('weatherInfoContent');
+                infoContent.innerHTML = `
+                    <div style="text-align: center; padding: 20px;">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <div>Loading weather data...</div>
+                    </div>
+                `;
+                
+                // Show panel
+                document.getElementById('weatherInfoPanel').classList.add('active');
+                
+                // Fetch weather data from our API
+                const response = await fetch('/api/weather', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lat: lat, lon: lng })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Format weather info
+                    const current = data.current;
+                    const wind = data.wind;
+                    
+                    infoContent.innerHTML = `
+                        <h4 style="margin: 0 0 15px 0; color: #3498db;">${current.city}, ${current.country}</h4>
+                        <div class="weather-info-item">
+                            <span class="weather-info-label">Temperature</span>
+                            <span class="weather-info-value">${current.temp}°C</span>
+                        </div>
+                        <div class="weather-info-item">
+                            <span class="weather-info-label">Feels Like</span>
+                            <span class="weather-info-value">${current.feels_like}°C</span>
+                        </div>
+                        <div class="weather-info-item">
+                            <span class="weather-info-label">Condition</span>
+                            <span class="weather-info-value">${current.description}</span>
+                        </div>
+                        <div class="weather-info-item">
+                            <span class="weather-info-label">Humidity</span>
+                            <span class="weather-info-value">${current.humidity}%</span>
+                        </div>
+                        <div class="weather-info-item">
+                            <span class="weather-info-label">Wind Speed</span>
+                            <span class="weather-info-value">${(wind.speed * 3.6).toFixed(1)} km/h</span>
+                        </div>
+                        <div class="weather-info-item">
+                            <span class="weather-info-label">Wind Direction</span>
+                            <span class="weather-info-value">${wind.direction}</span>
+                        </div>
+                        <div class="weather-info-item">
+                            <span class="weather-info-label">Pressure</span>
+                            <span class="weather-info-value">${current.pressure} hPa</span>
+                        </div>
+                    `;
+                    
+                    // Add marker at location
+                    addMarker(lng, lat, current);
+                    
+                    // Center map on location
+                    map.flyTo({
+                        center: [lng, lat],
+                        zoom: 8,
+                        essential: true
+                    });
+                } else {
+                    throw new Error(data.error || 'Failed to fetch weather');
+                }
+            } catch (error) {
+                console.error('Error fetching weather:', error);
+                infoContent.innerHTML = `
+                    <div style="color: #e74c3c; text-align: center; padding: 20px;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div>Error: ${error.message}</div>
+                    </div>
+                `;
+            }
+        }
+        
+        function addMarker(lng, lat, weatherData) {
+            // Remove existing markers
+            markers.forEach(marker => marker.remove());
+            markers = [];
+            
+            // Create popup
+            const popup = new maptilersdk.Popup({ offset: 25 })
+                .setHTML(`
+                    <div style="padding: 10px;">
+                        <strong>${weatherData.city}</strong><br>
+                        ${weatherData.temp}°C | ${weatherData.description}<br>
+                        Wind: ${(weatherData.wind_speed * 3.6).toFixed(1)} km/h
+                    </div>
+                `);
+            
+            // Add marker
+            const marker = new maptilersdk.Marker({
+                color: '#3498db',
+                draggable: false
+            })
+                .setLngLat([lng, lat])
+                .setPopup(popup)
+                .addTo(map);
+            
+            markers.push(marker);
+        }
+        
+        function closeWeatherInfo() {
+            document.getElementById('weatherInfoPanel').classList.remove('active');
+        }
+        
+        function setupSearch() {
+            const searchInput = document.getElementById('mapSearch');
+            let searchTimeout;
+            
+            searchInput.addEventListener('input', function(e) {
+                clearTimeout(searchTimeout);
+                const query = e.target.value.trim();
+                
+                if (query.length < 3) return;
+                
+                searchTimeout = setTimeout(async () => {
+                    try {
+                        const response = await maptilersdk.geocoding.forward(query, {
+                            limit: 5,
+                            language: 'en'
+                        });
+                        
+                        if (response.features && response.features.length > 0) {
+                            const location = response.features[0];
+                            const coords = location.center;
+                            
+                            // Fly to location
+                            map.flyTo({
+                                center: coords,
+                                zoom: 10,
+                                essential: true
+                            });
+                            
+                            // Show weather for location
+                            await showWeatherAtLocation(coords[0], coords[1]);
+                            
+                            // Update search input
+                            searchInput.value = location.place_name;
+                        }
+                    } catch (error) {
+                        console.error('Geocoding error:', error);
+                    }
+                }, 500);
+            });
+            
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    clearTimeout(searchTimeout);
+                    const query = e.target.value.trim();
+                    if (query) {
+                        searchLocation(query);
+                    }
+                }
+            });
+        }
+        
+        async function searchLocation(query) {
+            try {
+                const response = await maptilersdk.geocoding.forward(query, {
+                    limit: 1,
+                    language: 'en'
+                });
+                
+                if (response.features && response.features.length > 0) {
+                    const location = response.features[0];
+                    const coords = location.center;
+                    
+                    map.flyTo({
+                        center: coords,
+                        zoom: 10,
+                        essential: true
+                    });
+                    
+                    await showWeatherAtLocation(coords[0], coords[1]);
+                }
+            } catch (error) {
+                console.error('Search error:', error);
+            }
+        }
+        
+        function getUserLocation() {
+            if (!navigator.geolocation) {
+                alert('Geolocation is not supported by your browser');
+                return;
+            }
+            
+            navigator.geolocation.getCurrentPosition(
+                async (position) => {
+                    const lng = position.coords.longitude;
+                    const lat = position.coords.latitude;
+                    
+                    map.flyTo({
+                        center: [lng, lat],
+                        zoom: 12,
+                        essential: true
+                    });
+                    
+                    await showWeatherAtLocation(lng, lat);
+                },
+                (error) => {
+                    alert(`Unable to retrieve your location: ${error.message}`);
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        }
+        
+        function loadInitialLocation() {
+            // Check if we have a city parameter
+            const urlParams = new URLSearchParams(window.location.search);
+            const city = urlParams.get('city');
+            
+            if (city) {
+                searchLocation(city);
+            } else {
+                // Default to a major city
+                searchLocation('London');
+            }
+        }
+        
+        function goBack() {
+            window.location.href = '/';
+        }
+        
+        // Initialize map when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initMap);
+    </script>
+</body>
+</html>

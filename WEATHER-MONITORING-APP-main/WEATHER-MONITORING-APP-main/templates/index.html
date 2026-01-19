@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Weather App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Change this line -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="background"></div>
+  <div class="bubbles">
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+  </div>
+  
+  <div class="card">
+    <div class="search">
+      <div class="error-message"></div>
+      <input type="text" id="cityInput" placeholder="Enter city name" spellcheck="false">
+      <button id="searchBtn"><i class="fas fa-search"></i></button>
+      <button id="voiceBtn"><i class="fas fa-microphone"></i></button>
+      <button id="locationBtn"><i class="fas fa-location-arrow"></i></button>
+    </div>
+
+    <div class="weather">
+      <img src="https://openweathermap.org/img/wn/01d@2x.png" class="weather-icon" alt="Weather Icon">
+      <h1 class="temp">--°C</h1>
+      <h2 class="city">City</h2>
+
+      <div class="details">
+        <div class="col">
+          <i class="fas fa-tint"></i>
+          <div>
+            <p class="humidity">--%</p>
+            <p>Humidity</p>
+          </div>
+        </div>
+        <div class="col">
+          <i class="fas fa-wind"></i>
+          <div>
+            <p class="wind">-- km/h</p>
+            <p>Wind Speed</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="aqi-section">
+        <h3>Air Quality Index</h3>
+        <div class="aqi-display">
+          <div class="aqi-value" id="aqiValue">--</div>
+          <div class="aqi-level" id="aqiLevel">--</div>
+        </div>
+        <div class="aqi-color" id="aqiColor"></div>
+      </div>
+
+      <div class="weather-tips" style="display: none;"></div>
+
+      <div class="prediction-container" style="display: none;">
+        <h3>Temperature Prediction</h3>
+        <div id="predictionResult"></div>
+        <canvas id="predictionChart"></canvas>
+      </div>
+      
+      <button id="advancedPredictionBtn" class="action-btn">Advanced Prediction</button>
+      <button id="visualizationBtn" class="action-btn">Visualization</button>
+      <button id="mapBtn" class="action-btn">Weather Map</button>
+
+    </div>
+  </div>
+
+  <!-- Voice Assistant -->
+  <div class="voice-assistant-container">
+    <button class="voice-assistant-btn" id="voiceAssistantBtn">
+      <i class="fas fa-robot"></i>
+    </button>
+    
+    <div class="voice-assistant-modal" id="voiceAssistantModal">
+      <div class="voice-assistant-header">
+        <div class="voice-assistant-title">Weather Assistant</div>
+        <div class="voice-assistant-close" id="voiceAssistantClose">&times;</div>
+      </div>
+      <div class="voice-assistant-conversation" id="voiceAssistantConversation">
+        <div class="message assistant-message">
+          Hello! I'm your weather assistant. Ask me about today's weather, temperature, humidity, or air quality.
+        </div>
+      </div>
+      <div class="voice-assistant-input">
+        <input type="text" id="voiceAssistantInput" placeholder="Type your question...">
+        <button class="send-btn" id="voiceAssistantSend">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

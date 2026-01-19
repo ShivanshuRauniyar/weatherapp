@@ -1,0 +1,365 @@
+{
+  "london": [
+    {
+      "timestamp": "2026-01-19T22:20:32.677834",
+      "temp": 10,
+      "humidity": 86,
+      "windspeed": 2.24,
+      "pressure": 1013,
+      "aqi": 1,
+      "precipitation": 3968.3
+    },
+    {
+      "timestamp": "2026-01-19T22:21:09.421891",
+      "temp": 13,
+      "humidity": 76,
+      "windspeed": 0,
+      "pressure": 1015,
+      "aqi": 5,
+      "precipitation": 8519.5
+    },
+    {
+      "timestamp": "2026-01-19T22:21:25.289110",
+      "temp": 18,
+      "humidity": 84,
+      "windspeed": 1.28,
+      "pressure": 1015,
+      "aqi": 5,
+      "precipitation": 6980.8
+    },
+    {
+      "timestamp": "2026-01-19T22:21:46.840498",
+      "temp": 9,
+      "humidity": 71,
+      "windspeed": 2.06,
+      "pressure": 1016,
+      "aqi": 5,
+      "precipitation": 11203.0
+    },
+    {
+      "timestamp": "2026-01-19T22:22:03.914271",
+      "temp": 18,
+      "humidity": 82,
+      "windspeed": 1.73,
+      "pressure": 1015,
+      "aqi": 5,
+      "precipitation": 18269.1
+    },
+    {
+      "timestamp": "2026-01-20T00:09:17.006675",
+      "temp": 17,
+      "humidity": 88,
+      "windspeed": 0.79,
+      "pressure": 1014,
+      "aqi": 5,
+      "precipitation": 0
+    },
+    {
+      "timestamp": "2026-01-20T00:09:38.319254",
+      "temp": 10,
+      "humidity": 88,
+      "windspeed": 4.12,
+      "pressure": 1013,
+      "aqi": 1,
+      "precipitation": 15603.3
+    },
+    {
+      "timestamp": "2026-01-20T00:16:13.784194",
+      "temp": 17,
+      "humidity": 88,
+      "windspeed": 0.79,
+      "pressure": 1014,
+      "aqi": 5,
+      "precipitation": 0
+    },
+    {
+      "timestamp": "2026-01-20T00:16:29.009259",
+      "temp": 10,
+      "humidity": 88,
+      "windspeed": 4.12,
+      "pressure": 1013,
+      "aqi": 1,
+      "precipitation": 11448.6
+    },
+    {
+      "timestamp": "2026-01-20T00:17:43.811640",
+      "temp": 17,
+      "humidity": 88,
+      "windspeed": 0.79,
+      "pressure": 1014,
+      "aqi": 5,
+      "precipitation": 36811.6
+    }
+  ],
+  "chittoor": [
+    {
+      "timestamp": "2026-01-20T01:27:44.051900",
+      "temp": 17,
+      "humidity": 88,
+      "windspeed": 1.12,
+      "pressure": 1014,
+      "aqi": 5,
+      "precipitation": 0
+    },
+    {
+      "timestamp": "2026-01-20T01:27:53.206964",
+      "temp": 17,
+      "humidity": 88,
+      "windspeed": 1.12,
+      "pressure": 1014,
+      "aqi": 5,
+      "precipitation": 0
+    },
+    {
+      "timestamp": "2026-01-20T01:28:08.912368",
+      "temp": 17,
+      "humidity": 88,
+      "windspeed": 1.12,
+      "pressure": 1014,
+      "aqi": 5,
+      "precipitation": 0
+    },
+    {
+      "timestamp": "2026-01-20T01:28:27.138188",
+      "temp": 17,
+      "humidity": 88,
+      "windspeed": 1.12,
+      "pressure": 1014,
+      "aqi": 5,
+      "precipitation": 0
+    },
+    {
+      "timestamp": "2026-01-20T01:28:54.331360",
+      "temp": 17,
+      "humidity": 88,
+      "windspeed": 1.12,
+      "pressure": 1014,
+      "aqi": 5,
+      "precipitation": 0
+    },
+    {
+      "timestamp": "2026-01-20T01:30:05.896696",
+      "temp": 17,
+      "humidity": 88,
+      "windspeed": 1.12,
+      "pressure": 1014,
+      "aqi": 5,
+      "precipitation": 0
+    },
+    {
+      "timestamp": "2026-01-20T01:34:00.035990",
+      "temp": 17,
+      "humidity": 88,
+      "windspeed": 1.12,
+      "pressure": 1014,
+      "aqi": 5,
+      "precipitation": 0
+    },
+    {
+      "timestamp": "2026-01-20T01:34:16.968142",
+      "temp": 17,
+      "humidity": 88,
+      "windspeed": 1.12,
+      "pressure": 1014,
+      "aqi": 5,
+      "precipitation": 0
+    },
+    {
+      "timestamp": "2026-01-20T01:34:50.037559",
+      "temp": 17,
+      "humidity": 88,
+      "windspeed": 1.12,
+      "pressure": 1014,
+      "aqi": 5,
+      "precipitation": 0
+    },
+    {
+      "timestamp": "2026-01-20T01:34:59.647433",
+      "temp": 17,
+      "humidity": 88,
+      "windspeed": 1.12,
+      "pressure": 1014,
+      "aqi": 5,
+      "precipitation": 0
+    }
+  ],
+  "kadiri": [
+    {
+      "timestamp": "2025-04-18T16:48:59.963393",
+      "temp": 36,
+      "humidity": 27,
+      "windspeed": 2.6,
+      "pressure": 1004,
+      "aqi": 3,
+      "precipitation": 0.2
+    },
+    {
+      "timestamp": "2025-04-18T16:54:57.438344",
+      "temp": 36,
+      "humidity": 27,
+      "windspeed": 2.6,
+      "pressure": 1004,
+      "aqi": 3,
+      "precipitation": 0.2
+    },
+    {
+      "timestamp": "2025-04-18T16:58:27.051090",
+      "temp": 36,
+      "humidity": 27,
+      "windspeed": 2.6,
+      "pressure": 1004,
+      "aqi": 3,
+      "precipitation": 0.2
+    }
+  ],
+  "new york": [
+    {
+      "timestamp": "2025-04-18T21:01:05.823188",
+      "temp": 18,
+      "humidity": 36,
+      "windspeed": 4.22,
+      "pressure": 1024,
+      "aqi": 2,
+      "precipitation": 11.6
+    },
+    {
+      "timestamp": "2025-04-18T21:01:07.923440",
+      "temp": 18,
+      "humidity": 36,
+      "windspeed": 4.22,
+      "pressure": 1024,
+      "aqi": 2,
+      "precipitation": 11.6
+    }
+  ],
+  "delhi": [
+    {
+      "timestamp": "2026-01-20T01:32:02.374487",
+      "temp": 12,
+      "humidity": 87,
+      "windspeed": 2.06,
+      "pressure": 1015,
+      "aqi": 5,
+      "precipitation": 0
+    },
+    {
+      "timestamp": "2026-01-20T01:32:05.068505",
+      "temp": 12,
+      "humidity": 87,
+      "windspeed": 2.06,
+      "pressure": 1015,
+      "aqi": 5,
+      "precipitation": 0
+    },
+    {
+      "timestamp": "2026-01-20T01:32:16.269630",
+      "temp": 12,
+      "humidity": 87,
+      "windspeed": 2.06,
+      "pressure": 1015,
+      "aqi": 5,
+      "precipitation": 0
+    },
+    {
+      "timestamp": "2026-01-20T01:32:21.024206",
+      "temp": 12,
+      "humidity": 87,
+      "windspeed": 2.06,
+      "pressure": 1015,
+      "aqi": 5,
+      "precipitation": 0
+    },
+    {
+      "timestamp": "2026-01-20T01:32:24.358919",
+      "temp": 12,
+      "humidity": 87,
+      "windspeed": 2.06,
+      "pressure": 1015,
+      "aqi": 5,
+      "precipitation": 0
+    },
+    {
+      "timestamp": "2026-01-20T01:32:59.662965",
+      "temp": 12,
+      "humidity": 87,
+      "windspeed": 2.06,
+      "pressure": 1015,
+      "aqi": 5,
+      "precipitation": 0
+    },
+    {
+      "timestamp": "2026-01-20T01:33:02.924081",
+      "temp": 12,
+      "humidity": 87,
+      "windspeed": 2.06,
+      "pressure": 1015,
+      "aqi": 5,
+      "precipitation": 0
+    },
+    {
+      "timestamp": "2026-01-20T01:33:05.128679",
+      "temp": 12,
+      "humidity": 87,
+      "windspeed": 2.06,
+      "pressure": 1015,
+      "aqi": 5,
+      "precipitation": 0
+    },
+    {
+      "timestamp": "2026-01-20T01:33:16.566386",
+      "temp": 12,
+      "humidity": 87,
+      "windspeed": 2.06,
+      "pressure": 1015,
+      "aqi": 5,
+      "precipitation": 0
+    },
+    {
+      "timestamp": "2026-01-20T01:33:49.095231",
+      "temp": 12,
+      "humidity": 87,
+      "windspeed": 2.06,
+      "pressure": 1015,
+      "aqi": 5,
+      "precipitation": 0
+    }
+  ],
+  "unknown": [
+    {
+      "timestamp": "2026-01-20T01:29:03.987051",
+      "temp": 9,
+      "humidity": 91,
+      "windspeed": 3.6,
+      "pressure": 1014,
+      "aqi": 1,
+      "precipitation": 0.9
+    },
+    {
+      "timestamp": "2026-01-20T01:29:55.840506",
+      "temp": 16,
+      "humidity": 88,
+      "windspeed": 0.88,
+      "pressure": 1014,
+      "aqi": 5,
+      "precipitation": 0
+    },
+    {
+      "timestamp": "2026-01-20T01:32:30.050645",
+      "temp": 9,
+      "humidity": 91,
+      "windspeed": 3.6,
+      "pressure": 1014,
+      "aqi": 1,
+      "precipitation": 0.9
+    },
+    {
+      "timestamp": "2026-01-20T01:34:10.835412",
+      "temp": 16,
+      "humidity": 88,
+      "windspeed": 1.2,
+      "pressure": 1014,
+      "aqi": 5,
+      "precipitation": 0
+    }
+  ]
+}

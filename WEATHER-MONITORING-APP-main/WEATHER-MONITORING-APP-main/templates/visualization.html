@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Visualization</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .visualization-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-5px);
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .control-group {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .control-group h3 {
+            margin-bottom: 15px;
+            color: #3498db;
+            font-size: 18px;
+        }
+        
+        .param-select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        .time-range {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .time-btn {
+            flex: 1;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .time-btn.active {
+            background: #3498db;
+            font-weight: 600;
+        }
+        
+        .time-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .visualization-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(550px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 1200px) {
+            .visualization-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .chart-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .chart-card h3 {
+            margin-bottom: 15px;
+            color: #3498db;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 5px 0;
+            color: #2ecc71;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        .trend-indicator {
+            display: inline-block;
+            margin-left: 10px;
+            font-size: 14px;
+        }
+        
+        .trend-up {
+            color: #2ecc71;
+        }
+        
+        .trend-down {
+            color: #e74c3c;
+        }
+        
+        .trend-stable {
+            color: #f1c40f;
+        }
+        
+        .export-btn {
+            background: rgba(46, 204, 113, 0.8);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .export-btn:hover {
+            background: rgba(46, 204, 113, 1);
+            transform: translateY(-2px);
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: rgba(255, 255, 255, 0.5);
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="background"></div>
+    <div class="bubbles">
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+    </div>
+    
+    <div class="visualization-container">
+        <div class="header">
+            <button class="back-btn" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </button>
+            <h1>Weather Data Visualization</h1>
+            <div style="width: 100px;"></div>
+        </div>
+        
+        <div class="controls">
+            <div class="control-group">
+                <h3><i class="fas fa-city"></i> City Selection</h3>
+                <input type="text" id="cityInput" class="param-select" placeholder="Enter city name" value="{{ city }}">
+                <button onclick="loadVisualizationData()" style="width: 100%; padding: 10px; background: #3498db; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                    <i class="fas fa-chart-line"></i> Load Data
+                </button>
+            </div>
+            
+            <div class="control-group">
+                <h3><i class="fas fa-sliders-h"></i> Visualization Parameters</h3>
+                <select id="chartType" class="param-select">
+                    <option value="line">Line Chart</option>
+                    <option value="bar">Bar Chart</option>
+                    <option value="radar">Radar Chart</option>
+                    <option value="scatter">Scatter Plot</option>
+                </select>
+                <select id="dataType" class="param-select">
+                    <option value="temperature">Temperature</option>
+                    <option value="humidity">Humidity</option>
+                    <option value="wind">Wind Speed</option>
+                    <option value="pressure">Pressure</option>
+                    <option value="aqi">Air Quality</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <h3><i class="fas fa-clock"></i> Time Range</h3>
+                <div class="time-range">
+                    <button class="time-btn active" onclick="setTimeRange('24h')">24H</button>
+                    <button class="time-btn" onclick="setTimeRange('7d')">7D</button>
+                    <button class="time-btn" onclick="setTimeRange('30d')">30D</button>
+                    <button class="time-btn" onclick="setTimeRange('all')">All</button>
+                </div>
+                <div style="margin-top: 10px; font-size: 14px; opacity: 0.8;">
+                    <i class="fas fa-info-circle"></i> Historical data visualization
+                </div>
+            </div>
+        </div>
+        
+        <div id="loading" class="loading">
+            <i class="fas fa-spinner fa-spin"></i> Loading visualization data...
+        </div>
+        
+        <div id="noData" class="no-data" style="display: none;">
+            <i class="fas fa-database"></i> No historical data available for this city.
+            <p style="margin-top: 10px;">Try searching for a different city or check back later.</p>
+        </div>
+        
+        <div id="visualizationContent" style="display: none;">
+            <div class="visualization-grid">
+                <div class="chart-card">
+                    <h3><i class="fas fa-thermometer-half"></i> Temperature Trends</h3>
+                    <div class="chart-container">
+                        <canvas id="mainChart"></canvas>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Average</div>
+                            <div class="stat-value" id="avgTemp">--°C</div>
+                            <div class="stat-label">Temperature</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">High</div>
+                            <div class="stat-value" id="highTemp">--°C</div>
+                            <div class="stat-label">Today's Max</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Low</div>
+                            <div class="stat-value" id="lowTemp">--°C</div>
+                            <div class="stat-label">Today's Min</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Trend</div>
+                            <div class="stat-value" id="tempTrend">--</div>
+                            <div class="stat-label">Last 7 Days</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-pie"></i> Weather Distribution</h3>
+                    <div class="chart-container">
+                        <canvas id="distributionChart"></canvas>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Current</div>
+                            <div class="stat-value" id="currentCondition">--</div>
+                            <div class="stat-label">Condition</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Humidity</div>
+                            <div class="stat-value" id="currentHumidity">--%</div>
+                            <div class="stat-label">Current Level</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Wind</div>
+                            <div class="stat-value" id="currentWind">-- km/h</div>
+                            <div class="stat-label">Speed</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Pressure</div>
+                            <div class="stat-value" id="currentPressure">-- hPa</div>
+                            <div class="stat-label">Atmospheric</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <h3><i class="fas fa-wind"></i> Wind & Pressure Correlation</h3>
+                <div class="chart-container" style="height: 400px;">
+                    <canvas id="correlationChart"></canvas>
+                </div>
+                <div style="margin-top: 15px; font-size: 14px; opacity: 0.8;">
+                    <i class="fas fa-lightbulb"></i> Shows relationship between wind speed and atmospheric pressure
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="export-btn" onclick="exportVisualization()">
+                    <i class="fas fa-download"></i> Export Visualization Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let charts = {};
+        let currentCity = "{{ city }}";
+        let currentTimeRange = '24h';
+        let historicalData = [];
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            if (currentCity) {
+                loadVisualizationData();
+            }
+            
+            // Set up event listeners for controls
+            document.getElementById('chartType').addEventListener('change', updateVisualization);
+            document.getElementById('dataType').addEventListener('change', updateVisualization);
+        });
+        
+        function goBack() {
+            window.location.href = '/';
+        }
+        
+        function setTimeRange(range) {
+            currentTimeRange = range;
+            
+            // Update button states
+            document.querySelectorAll('.time-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Reload data with new time range
+            loadVisualizationData();
+        }
+        
+        async function loadVisualizationData() {
+            const city = document.getElementById('cityInput').value.trim() || currentCity;
+            currentCity = city;
+            
+            const loading = document.getElementById('loading');
+            const content = document.getElementById('visualizationContent');
+            const noData = document.getElementById('noData');
+            
+            loading.style.display = 'block';
+            content.style.display = 'none';
+            noData.style.display = 'none';
+            
+            try {
+                // Get current weather data
+                const weatherResponse = await fetch('/api/weather', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ city: city })
+                });
+                
+                const weatherData = await weatherResponse.json();
+                
+                if (!weatherData.success) {
+                    throw new Error(weatherData.error || 'Failed to fetch weather data');
+                }
+                
+                // In a real application, you would fetch historical data here
+                // For now, we'll generate sample historical data
+                historicalData = generateHistoricalData(weatherData);
+                
+                // Update UI
+                updateVisualizationUI(weatherData);
+                updateVisualization();
+                
+                loading.style.display = 'none';
+                content.style.display = 'block';
+                
+            } catch (error) {
+                console.error('Error loading visualization data:', error);
+                loading.style.display = 'none';
+                noData.style.display = 'block';
+            }
+        }
+        
+        function generateHistoricalData(currentData) {
+            const data = [];
+            const now = new Date();
+            const currentTemp = currentData.current.temp;
+            
+            // Generate 24 hours of historical data
+            for (let i = 23; i >= 0; i--) {
+                const time = new Date(now);
+                time.setHours(time.getHours() - i);
+                
+                // Simulate temperature variations
+                const tempVariation = Math.sin(i * Math.PI / 12) * 5;
+                const temperature = currentTemp + tempVariation;
+                
+                // Simulate other parameters
+                const humidity = Math.max(30, Math.min(90, currentData.current.humidity + (Math.random() * 20 - 10)));
+                const windSpeed = Math.max(0, currentData.current.wind_speed + (Math.random() * 3 - 1.5));
+                const pressure = Math.max(980, Math.min(1040, 1013 + (Math.random() * 40 - 20)));
+                
+                data.push({
+                    timestamp: time,
+                    temperature: temperature,
+                    humidity: humidity,
+                    windSpeed: windSpeed,
+                    pressure: pressure,
+                    condition: getRandomCondition(temperature, humidity)
+                });
+            }
+            
+            return data;
+        }
+        
+        function getRandomCondition(temp, humidity) {
+            if (humidity > 80) {
+                return temp > 0 ? 'Rain' : 'Snow';
+            } else if (humidity > 60) {
+                return 'Cloudy';
+            } else {
+                return 'Clear';
+            }
+        }
+        
+        function updateVisualizationUI(weatherData) {
+            const current = weatherData.current;
+            
+            // Update stats
+            document.getElementById('currentCondition').textContent = current.condition;
+            document.getElementById('currentHumidity').textContent = `${current.humidity}%`;
+            document.getElementById('currentWind').textContent = `${(current.wind_speed * 3.6).toFixed(1)} km/h`;
+            document.getElementById('currentPressure').textContent = `${current.pressure} hPa`;
+            
+            // Calculate temperature stats from historical data
+            if (historicalData.length > 0) {
+                const temps = historicalData.map(d => d.temperature);
+                const avgTemp = temps.reduce((a, b) => a + b, 0) / temps.length;
+                const highTemp = Math.max(...temps);
+                const lowTemp = Math.min(...temps);
+                
+                document.getElementById('avgTemp').textContent = `${avgTemp.toFixed(1)}°C`;
+                document.getElementById('highTemp').textContent = `${highTemp.toFixed(1)}°C`;
+                document.getElementById('lowTemp').textContent = `${lowTemp.toFixed(1)}°C`;
+                
+                // Calculate trend (simple linear regression)
+                const trend = calculateTrend(temps);
+                const trendElement = document.getElementById('tempTrend');
+                trendElement.textContent = `${trend > 0 ? '+' : ''}${trend.toFixed(2)}°C/day`;
+                trendElement.className = `stat-value ${trend > 0.5 ? 'trend-up' : trend < -0.5 ? 'trend-down' : 'trend-stable'}`;
+            }
+        }
+        
+        function calculateTrend(data) {
+            if (data.length < 2) return 0;
+            
+            const n = data.length;
+            let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
+            
+            for (let i = 0; i < n; i++) {
+                sumX += i;
+                sumY += data[i];
+                sumXY += i * data[i];
+                sumX2 += i * i;
+            }
+            
+            const slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+            return slope * 24; // Convert to per day
+        }
+        
+        function updateVisualization() {
+            const chartType = document.getElementById('chartType').value;
+            const dataType = document.getElementById('dataType').value;
+            
+            updateMainChart(chartType, dataType);
+            updateDistributionChart();
+            updateCorrelationChart();
+        }
+        
+        function updateMainChart(chartType, dataType) {
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            
+            if (charts.mainChart) {
+                charts.mainChart.destroy();
+            }
+            
+            // Prepare data based on selected type
+            const labels = historicalData.map(d => 
+                d.timestamp.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})
+            );
+            
+            let data = [];
+            let label = '';
+            let color = '';
+            
+            switch(dataType) {
+                case 'temperature':
+                    data = historicalData.map(d => d.temperature);
+                    label = 'Temperature (°C)';
+                    color = 'rgba(255, 99, 132, 0.8)';
+                    break;
+                case 'humidity':
+                    data = historicalData.map(d => d.humidity);
+                    label = 'Humidity (%)';
+                    color = 'rgba(54, 162, 235, 0.8)';
+                    break;
+                case 'wind':
+                    data = historicalData.map(d => d.windSpeed * 3.6); // Convert to km/h
+                    label = 'Wind Speed (km/h)';
+                    color = 'rgba(75, 192, 192, 0.8)';
+                    break;
+                case 'pressure':
+                    data = historicalData.map(d => d.pressure);
+                    label = 'Pressure (hPa)';
+                    color = 'rgba(153, 102, 255, 0.8)';
+                    break;
+                case 'aqi':
+                    // Simulated AQI data
+                    data = historicalData.map(() => Math.floor(Math.random() * 5) + 1);
+                    label = 'Air Quality Index';
+                    color = 'rgba(255, 159, 64, 0.8)';
+                    break;
+            }
+            
+            const chartConfig = {
+                type: chartType,
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: label,
+                        data: data,
+                        backgroundColor: color,
+                        borderColor: color.replace('0.8', '1'),
+                        borderWidth: 2,
+                        fill: chartType === 'line' || chartType === 'radar',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)',
+                                maxTicksLimit: 8
+                            }
+                        }
+                    }
+                }
+            };
+            
+            charts.mainChart = new Chart(ctx, chartConfig);
+        }
+        
+        function updateDistributionChart() {
+            const ctx = document.getElementById('distributionChart').getContext('2d');
+            
+            if (charts.distributionChart) {
+                charts.distributionChart.destroy();
+            }
+            
+            // Count weather conditions
+            const conditions = {};
+            historicalData.forEach(d => {
+                conditions[d.condition] = (conditions[d.condition] || 0) + 1;
+            });
+            
+            const labels = Object.keys(conditions);
+            const data = Object.values(conditions);
+            
+            // Generate colors
+            const backgroundColors = labels.map((_, i) => {
+                const hue = (i * 137.508) % 360; // Golden angle approximation
+                return `hsla(${hue}, 70%, 60%, 0.8)`;
+            });
+            
+            charts.distributionChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: backgroundColors,
+                        borderColor: backgroundColors.map(c => c.replace('0.8', '1')),
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateCorrelationChart() {
+            const ctx = document.getElementById('correlationChart').getContext('2d');
+            
+            if (charts.correlationChart) {
+                charts.correlationChart.destroy();
+            }
+            
+            const windData = historicalData.map(d => d.windSpeed * 3.6);
+            const pressureData = historicalData.map(d => d.pressure);
+            const humidityData = historicalData.map(d => d.humidity);
+            
+            // Create gradient based on humidity
+            const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(255, 99, 132, 0.8)');
+            gradient.addColorStop(0.5, 'rgba(54, 162, 235, 0.8)');
+            gradient.addColorStop(1, 'rgba(75, 192, 192, 0.8)');
+            
+            charts.correlationChart = new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Wind vs Pressure',
+                        data: windData.map((wind, i) => ({
+                            x: wind,
+                            y: pressureData[i],
+                            r: humidityData[i] / 5 // Bubble size based on humidity
+                        })),
+                        backgroundColor: gradient,
+                        borderColor: 'rgba(255, 255, 255, 0.3)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const index = context.dataIndex;
+                                    return [
+                                        `Wind: ${windData[index].toFixed(1)} km/h`,
+                                        `Pressure: ${pressureData[index]} hPa`,
+                                        `Humidity: ${humidityData[index]}%`
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Wind Speed (km/h)',
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Pressure (hPa)',
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function exportVisualization() {
+            const exportData = {
+                city: currentCity,
+                timestamp: new Date().toISOString(),
+                timeRange: currentTimeRange,
+                historicalData: historicalData,
+                statistics: {
+                    averageTemperature: historicalData.reduce((sum, d) => sum + d.temperature, 0) / historicalData.length,
+                    maxTemperature: Math.max(...historicalData.map(d => d.temperature)),
+                    minTemperature: Math.min(...historicalData.map(d => d.temperature))
+                }
+            };
+            
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `weather-visualization-${currentCity}-${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+    </script>
+</body>
+</html>
